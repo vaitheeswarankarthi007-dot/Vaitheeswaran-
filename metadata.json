@@ -1,0 +1,6 @@
+{
+  "name": "College Management System",
+  "description": "Multi-role College Management System for Students, Faculty, and College Admins with SQLite persistence, role-scoped data security, attendance tracking, exams, bulk imports, and template exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

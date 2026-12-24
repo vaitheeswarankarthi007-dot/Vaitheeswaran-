@@ -1,0 +1,682 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user role and staff/student scope profile (PII isolated to owner/admin).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["staff", "student", "admin"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "staffId": { "type": "string", "maxLength": 40 },
+        "collegeName": { "type": "string", "maxLength": 150 },
+        "collegeKey": { "type": "string", "maxLength": 150 },
+        "department": { "type": "string", "maxLength": 120 },
+        "departmentLower": { "type": "string", "maxLength": 120 },
+        "hodName": { "type": "string", "maxLength": 120 },
+        "hodNameLower": { "type": "string", "maxLength": 120 },
+        "advisorName": { "type": "string", "maxLength": 120 },
+        "advisorNameLower": { "type": "string", "maxLength": 120 },
+        "studentId": { "type": "string", "maxLength": 64 },
+        "setupComplete": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "locked", "disabled"] },
+        "mfaEnabled": { "type": "boolean" },
+        "biometricEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "name", "email", "setupComplete", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted College Admin capability document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "collegeName": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "collegeName", "createdAt"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Staff-provisioned student master record keyed by uppercase register number.",
+      "type": "object",
+      "properties": {
+        "registerNumber": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[A-Za-z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "mobile": { "type": "string", "maxLength": 20 },
+        "semester": { "type": "integer" },
+        "academicYear": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "collegeName": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "department": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "hodName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "hodNameLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "facultyName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "advisorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "advisorNameLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountLinked": { "type": "boolean" },
+        "linkedUid": { "type": "string", "maxLength": 128 },
+        "verifyAdvisorLower": { "type": "string", "maxLength": 120 },
+        "verifyDepartmentLower": { "type": "string", "maxLength": 120 },
+        "verifyHodLower": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "registerNumber",
+        "name",
+        "semester",
+        "academicYear",
+        "section",
+        "collegeName",
+        "collegeKey",
+        "department",
+        "departmentLower",
+        "hodName",
+        "hodNameLower",
+        "facultyName",
+        "advisorName",
+        "advisorNameLower",
+        "createdBy",
+        "accountLinked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Names-only classmate projection without PII.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[A-Za-z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "name", "createdBy", "collegeKey", "departmentLower", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance mark stored under a student.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "status": { "type": "string", "enum": ["P", "A", "L", "OD", "HD"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "createdBy", "date", "status", "updatedAt"]
+    },
+    "FeeSummary": {
+      "title": "FeeSummary",
+      "description": "Student total fee configuration (view-only for students).",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "academicYear": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "total": { "type": "integer" },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "createdBy", "academicYear", "total", "updatedAt"]
+    },
+    "FeePayment": {
+      "title": "FeePayment",
+      "description": "Offline fee payment recorded by staff.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "amount": { "type": "integer" },
+        "paidOn": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "note": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "createdBy", "amount", "paidOn", "createdAt"]
+    },
+    "ArrearRecord": {
+      "title": "ArrearRecord",
+      "description": "Pending or cleared subject arrear under a student.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "semester": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "cleared"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "createdBy", "code", "name", "semester", "status", "updatedAt"]
+    },
+    "MarkRecord": {
+      "title": "MarkRecord",
+      "description": "Assessment mark entry under a student.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "assessment": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "semester": { "type": "integer" },
+        "marks": { "type": "integer" },
+        "maxMarks": { "type": "integer" },
+        "grade": { "type": "string", "maxLength": 10 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "createdBy", "code", "name", "assessment", "marks", "maxMarks", "updatedAt"]
+    },
+    "CertificateRecord": {
+      "title": "CertificateRecord",
+      "description": "Certificate issued by staff to a student.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "referenceCode": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "issuedOn": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "createdBy", "title", "category", "referenceCode", "issuedOn", "createdAt"]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Student leave application and staff approval status.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "registerNumber": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fromDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "toDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentId",
+        "studentUid",
+        "studentName",
+        "registerNumber",
+        "createdBy",
+        "fromDate",
+        "toDate",
+        "reason",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExamSchedule": {
+      "title": "ExamSchedule",
+      "description": "Department exam schedule published by staff.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "semester": { "type": "integer" },
+        "examType": { "type": "string", "enum": ["Internal", "Semester"] },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "session": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "room": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "collegeKey", "departmentLower", "semester", "examType", "date", "session", "code", "name", "createdAt"]
+    },
+    "TimetableSlot": {
+      "title": "TimetableSlot",
+      "description": "Department class timetable slot published by staff.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "semester": { "type": "integer" },
+        "dayOfWeek": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "periodNumber": { "type": "integer" },
+        "timeSlot": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "subjectName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "facultyName": { "type": "string", "maxLength": 120 },
+        "room": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "collegeKey", "departmentLower", "semester", "dayOfWeek", "periodNumber", "timeSlot", "subjectCode", "subjectName", "createdAt"]
+    },
+    "AssignmentItem": {
+      "title": "AssignmentItem",
+      "description": "Department assignment published by staff.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "semester": { "type": "integer" },
+        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "subjectName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 600 },
+        "dueDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "attachmentName": { "type": "string", "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "collegeKey", "departmentLower", "semester", "subjectCode", "subjectName", "title", "dueDate", "createdAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Study material entry uploaded by staff.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "semester": { "type": "integer" },
+        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "subjectName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Material", "Notes", "Question Paper"] },
+        "unitLabel": { "type": "string", "maxLength": 40 },
+        "fileType": { "type": "string", "enum": ["PDF", "Notes", "PPT", "Link"] },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "collegeKey", "departmentLower", "semester", "subjectCode", "subjectName", "title", "fileType", "fileName", "createdAt"]
+    },
+    "AnnouncementItem": {
+      "title": "AnnouncementItem",
+      "description": "Department or college announcement published by staff/admin.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "scope": { "type": "string", "enum": ["department", "college"] },
+        "category": { "type": "string", "maxLength": 40 },
+        "targetSection": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "publishedBy": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "collegeKey", "departmentLower", "scope", "title", "body", "publishedBy", "createdAt"]
+    },
+    "CollegeSettings": {
+      "title": "CollegeSettings",
+      "description": "Configurable attendance percentage and security policy per college.",
+      "type": "object",
+      "properties": {
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "leaveCountsAsPresent": { "type": "boolean" },
+        "odCountsAsPresent": { "type": "boolean" },
+        "halfDayWeight": { "type": "number" },
+        "allowStudentRegistration": { "type": "boolean" },
+        "sessionTimeoutMinutes": { "type": "integer" },
+        "maxLoginAttempts": { "type": "integer" },
+        "lockoutMinutes": { "type": "integer" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeKey", "leaveCountsAsPresent", "odCountsAsPresent", "halfDayWeight", "updatedBy", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Academic calendar event published by staff.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "eventDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "eventType": { "type": "string", "enum": ["Academic", "Exam", "Holiday", "Event"] },
+        "description": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "collegeKey", "departmentLower", "title", "eventDate", "eventType", "createdAt"]
+    },
+    "ExtraInfoItem": {
+      "title": "ExtraInfoItem",
+      "description": "Extra academic/campus notice published by staff.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "collegeKey", "departmentLower", "category", "title", "content", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit log entry for student, fee, mark, arrear, and import writes.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 40 },
+        "targetId": { "type": "string", "maxLength": 64 },
+        "detail": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "collegeKey", "actorName", "action", "detail", "createdAt"]
+    },
+    "FacultyRecord": {
+      "title": "FacultyRecord",
+      "description": "Faculty profile and department assignment managed by Admin.",
+      "type": "object",
+      "properties": {
+        "staffId": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "linkedUid": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["staffId", "name", "collegeKey", "departmentLower", "createdBy", "createdAt"]
+    },
+    "DepartmentRecord": {
+      "title": "DepartmentRecord",
+      "description": "College academic department and HOD assignment.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "hodName": { "type": "string", "maxLength": 120 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "collegeKey", "createdBy", "createdAt"]
+    },
+    "CourseRecord": {
+      "title": "CourseRecord",
+      "description": "Degree program under a department.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "degree": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "durationYears": { "type": "integer" },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "degree", "durationYears", "collegeKey", "departmentLower", "createdBy", "createdAt"]
+    },
+    "SubjectRecord": {
+      "title": "SubjectRecord",
+      "description": "Semester subject inside a department.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "semester": { "type": "integer" },
+        "credits": { "type": "integer" },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "semester", "credits", "collegeKey", "departmentLower", "createdBy", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app & push notification record.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "departmentLower": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "targetRole": { "type": "string", "enum": ["all", "student", "faculty"] },
+        "notifType": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "collegeKey", "departmentLower", "title", "body", "isRead", "createdAt", "updatedAt"]
+    },
+    "DeviceSession": {
+      "title": "DeviceSession",
+      "description": "Active or revoked device session metadata (no passwords or bearer secrets).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "role": { "type": "string", "enum": ["student", "faculty", "staff", "admin"] },
+        "deviceId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "deviceName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "deviceType": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "appVersion": { "type": "string", "maxLength": 30 },
+        "isTrusted": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "revoked", "expired"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdBy", "collegeKey", "role", "deviceId", "deviceName", "deviceType", "isTrusted", "status", "createdAt", "updatedAt"]
+    },
+    "SecurityEvent": {
+      "title": "SecurityEvent",
+      "description": "Suspicious activity, lockout, or remote revocation security log.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "role": { "type": "string", "maxLength": 30 },
+        "eventType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "resolved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "collegeKey", "eventType", "severity", "description", "resolved", "createdAt", "updatedAt"]
+    },
+    "AssignmentSubmission": {
+      "title": "AssignmentSubmission",
+      "description": "Student PDF/work submission and staff evaluation under an assignment.",
+      "type": "object",
+      "properties": {
+        "assignmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "registerNumber": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "submissionText": { "type": "string", "maxLength": 1000 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["submitted", "evaluated"] },
+        "marks": { "type": "integer" },
+        "maxMarks": { "type": "integer" },
+        "remarks": { "type": "string", "maxLength": 400 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "assignmentId",
+        "studentId",
+        "studentUid",
+        "studentName",
+        "registerNumber",
+        "createdBy",
+        "fileName",
+        "status",
+        "submittedAt",
+        "updatedAt"
+      ]
+    },
+    "SupportIssue": {
+      "title": "SupportIssue",
+      "description": "Application issue report submitted via Help & Support.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["student", "faculty", "staff", "admin"] },
+        "collegeKey": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "collegeKey", "category", "subject", "description", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user role, staff setup fields, and verified student link."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted College Admin records."
+    },
+    "/faculty/{facultyId}": {
+      "schema": { "$ref": "#/entities/FacultyRecord" },
+      "description": "Staff-provisioned faculty directory and department links."
+    },
+    "/departments/{deptId}": {
+      "schema": { "$ref": "#/entities/DepartmentRecord" },
+      "description": "College academic departments and HOD assignments."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseRecord" },
+      "description": "College degree courses under departments."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/SubjectRecord" },
+      "description": "Department subjects by semester."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "Staff-provisioned student records keyed by register number."
+    },
+    "/students/{studentId}/attendance/{dateId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Per-date attendance records under a student."
+    },
+    "/students/{studentId}/fees/{feeDocId}": {
+      "schema": { "$ref": "#/entities/FeeSummary" },
+      "description": "View-only fee total & due date under a student."
+    },
+    "/students/{studentId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/FeePayment" },
+      "description": "Offline payment history recorded by staff."
+    },
+    "/students/{studentId}/arrears/{arrearId}": {
+      "schema": { "$ref": "#/entities/ArrearRecord" },
+      "description": "Subject arrear status records under a student."
+    },
+    "/students/{studentId}/marks/{markId}": {
+      "schema": { "$ref": "#/entities/MarkRecord" },
+      "description": "Internal and semester marks under a student."
+    },
+    "/students/{studentId}/certificates/{certId}": {
+      "schema": { "$ref": "#/entities/CertificateRecord" },
+      "description": "Certificates issued to a student."
+    },
+    "/students/{studentId}/leaves/{leaveId}": {
+      "schema": { "$ref": "#/entities/LeaveRequest" },
+      "description": "Student leave applications reviewed by staff."
+    },
+    "/department_directory/{studentId}": {
+      "schema": { "$ref": "#/entities/DirectoryEntry" },
+      "description": "Names-only department classmate directory."
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/ExamSchedule" },
+      "description": "Exam schedules published by staff."
+    },
+    "/examinations/{examId}": {
+      "schema": { "$ref": "#/entities/ExamSchedule" },
+      "description": "Normalized examination schedules."
+    },
+    "/timetables/{slotId}": {
+      "schema": { "$ref": "#/entities/TimetableSlot" },
+      "description": "Weekly class timetable slots published by staff."
+    },
+    "/assignments/{assignId}": {
+      "schema": { "$ref": "#/entities/AssignmentItem" },
+      "description": "Assignments published by staff."
+    },
+    "/assignments/{assignId}/submissions/{studentId}": {
+      "schema": { "$ref": "#/entities/AssignmentSubmission" },
+      "description": "Student submissions and staff marks/remarks for an assignment."
+    },
+    "/materials/{matId}": {
+      "schema": { "$ref": "#/entities/StudyMaterial" },
+      "description": "Study materials, notes, and question papers published by staff."
+    },
+    "/announcements/{annId}": {
+      "schema": { "$ref": "#/entities/AnnouncementItem" },
+      "description": "Announcements published by staff/admin."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "In-app and push notification records."
+    },
+    "/support_issues/{issueId}": {
+      "schema": { "$ref": "#/entities/SupportIssue" },
+      "description": "User-reported application support issues."
+    },
+    "/college_settings/{collegeKey}": {
+      "schema": { "$ref": "#/entities/CollegeSettings" },
+      "description": "Configurable attendance and security policies per college."
+    },
+    "/calendar_events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Academic calendar events published by staff."
+    },
+    "/extra_info/{infoId}": {
+      "schema": { "$ref": "#/entities/ExtraInfoItem" },
+      "description": "Extra academic information published by staff."
+    },
+    "/device_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/DeviceSession" },
+      "description": "Device session tracking and remote revocation records."
+    },
+    "/security_events/{eventId}": {
+      "schema": { "$ref": "#/entities/SecurityEvent" },
+      "description": "Suspicious login, lockout, and revocation alerts."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit trail of staff/admin mutations."
+    }
+  }
+}

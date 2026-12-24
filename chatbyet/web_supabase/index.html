@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CHATBYET – Smart College Management Platform (HTML + Supabase)</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <div id="app" class="cb-shell">
+      <aside class="cb-sidebar" aria-label="Primary Navigation">
+        <div class="cb-brand">
+          <img src="../assets/college_logo.svg" alt="CHATBYET Crest" width="40" height="40" />
+          <div>
+            <strong>CHATBYET</strong>
+            <span>Smart College Platform</span>
+          </div>
+        </div>
+
+        <label class="cb-role-box">
+          <span>Active Role</span>
+          <select id="role-select">
+            <option value="super_admin">Super Admin</option>
+            <option value="principal">Principal</option>
+            <option value="hod">HOD</option>
+            <option value="staff">Staff</option>
+            <option value="student" selected>Student</option>
+            <option value="alumni">Alumni</option>
+          </select>
+        </label>
+
+        <nav class="cb-nav">
+          <button type="button" class="cb-nav-btn active" data-section="overview">Dashboard Overview</button>
+          <button type="button" class="cb-nav-btn" data-section="hostel">Hostel / Day Scholar</button>
+          <button type="button" class="cb-nav-btn" data-section="digital-id">Digital ID Card</button>
+          <button type="button" class="cb-nav-btn" data-section="alumni">Alumni Meet</button>
+          <button type="button" class="cb-nav-btn" data-section="timetable">Smart Timetable</button>
+        </nav>
+      </aside>
+
+      <main class="cb-main">
+        <header class="cb-topbar">
+          <div>
+            <h1 id="page-title">CHATBYET Dashboard</h1>
+            <p id="role-subtitle" class="cb-muted">Connected to Supabase Auth & PostgreSQL RLS</p>
+          </div>
+          <div class="cb-actions">
+            <input id="global-search" type="search" placeholder="Search students, routes, events, or subjects..." />
+            <button id="theme-toggle" type="button" class="cb-btn">Dark Mode</button>
+          </div>
+        </header>
+
+        <section id="view-container" class="cb-content"></section>
+      </main>
+    </div>
+
+    <script src="./supabase-config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

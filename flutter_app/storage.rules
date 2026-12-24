@@ -1,0 +1,46 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function signedInVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function validFileName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 140;
+    }
+
+    // Student profile photos: owner or verified upload under 5 MB image
+    match /colleges/{collegeId}/students/{studentId}/{fileName} {
+      allow read: if signedInVerified();
+      allow write: if signedInVerified()
+        && validFileName(fileName)
+        && request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    // Assignments, study materials, and issued certificates
+    match /colleges/{collegeId}/departments/{deptId}/{folder}/{fileName} {
+      allow read: if signedInVerified() && folder in ['assignments', 'materials', 'certificates'];
+      allow write: if signedInVerified()
+        && folder in ['assignments', 'materials', 'certificates']
+        && validFileName(fileName)
+        && request.resource != null
+        && request.resource.size < 25 * 1024 * 1024
+        && request.resource.contentType.matches('(application/pdf|image/(jpeg|png)|text/plain|application/vnd\\..+)');
+    }
+
+    // College admin JSON/PDF/XLSX backups & exports
+    match /colleges/{collegeId}/exports/{fileName} {
+      allow read: if signedInVerified();
+      allow write: if signedInVerified()
+        && validFileName(fileName)
+        && request.resource != null
+        && request.resource.size < 15 * 1024 * 1024;
+    }
+  }
+}
